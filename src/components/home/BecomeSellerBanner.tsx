@@ -14,6 +14,8 @@ export const BecomeSellerBanner: React.FC = () => {
         <img
           src="/vastrakosa-seller-banner.jpg"
           alt="Luxury silk classical dance costumes and Kemp temple jewellery ready to list on Vastrakosa"
+          loading="lazy"
+          decoding="async"
           className="w-full h-full object-cover object-center"
         />
         {/* Left-Heavy Moody Velvet Scrim (Opposite Composition to Grace Worthy of the Stage) */}

@@ -38,6 +38,8 @@ export const HowVastrakosaWorksSection: React.FC = () => {
         <img
           src={DANCE_IMAGES.arangetramStage}
           alt="Classical Indian dancers illuminated on a golden-lit recital stage"
+          loading="lazy"
+          decoding="async"
           className="w-full h-full object-cover object-center opacity-90"
         />
         {/* Light Top & Bottom Scrims Only — Center Dancers Stay Bright & Clear */}

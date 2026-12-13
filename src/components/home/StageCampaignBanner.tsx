@@ -14,6 +14,8 @@ export const StageCampaignBanner: React.FC = () => {
         <img
           src="/vastrakosa-campaign-banner.jpg"
           alt="Classical Indian dancers framed by jasmine garlands and glowing brass lamps"
+          loading="lazy"
+          decoding="async"
           className="w-full h-full object-cover object-left sm:object-center"
         />
         {/* Smooth Right-Side Dark Scrim so Editorial Typography Pops Effortlessly */}

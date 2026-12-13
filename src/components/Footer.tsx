@@ -37,6 +37,8 @@ export const Footer: React.FC = () => {
         <img
           src="/vastrakosa-footer-dancer.jpg"
           alt="Classical Indian dancer in deep maroon and antique gold silk"
+          loading="lazy"
+          decoding="async"
           className="w-full h-full object-cover object-center"
         />
         <div
