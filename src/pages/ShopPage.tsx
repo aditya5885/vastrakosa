@@ -10,6 +10,8 @@ import {
   SlidersHorizontal,
   Plus,
   Check,
+  Scissors,
+  ArrowUpRight,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { categories as initialCategories } from '../data/categories';
@@ -473,8 +475,54 @@ export const ShopPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Product Grid */}
-            {filteredProducts.length === 0 ? (
+            {/* Product Grid (or Custom Stitching & Measurements panel when Styling & Tailoring is selected) */}
+            {selectedCategory.toLowerCase().includes('styling') ||
+            selectedCategory.toLowerCase().includes('tailoring') ? (
+              <div className="bg-white rounded-3xl border border-[#C5A15B]/40 p-8 sm:p-12 shadow-sm space-y-6">
+                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FAF6EE] border border-[#C5A15B]/45 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#541B27]">
+                  <Scissors className="w-3.5 h-3.5 text-[#C5A15B]" />
+                  <span>Styling &amp; Tailoring</span>
+                </div>
+
+                <h2 className="font-serif text-3xl sm:text-4xl font-medium text-[#252321] leading-tight">
+                  Contact Us for{' '}
+                  <span className="italic text-[#541B27]">Stitching &amp; Measurements</span>
+                </h2>
+
+                <p className="text-sm text-[#6A635B] font-light leading-relaxed max-w-2xl">
+                  We offer custom classical dance costume stitching, pre-pleated fan tailoring, and personalised measurement consultations across Australia for:
+                </p>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+                  {['Bharatanatyam', 'Mohiniyattam', 'Kuchipudi', 'Cinematic'].map((style) => (
+                    <div
+                      key={style}
+                      className="p-4 rounded-2xl bg-[#FAF6EE] border border-[#E5DAC8] text-center"
+                    >
+                      <p className="font-serif text-xl font-medium text-[#541B27]">{style}</p>
+                      <p className="mt-1 text-[11px] text-[#6A635B]">Custom Stitching</p>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="pt-3 flex flex-wrap items-center gap-3">
+                  <Link
+                    to="/contact?inquiry=stitching-measurements"
+                    className="group inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#541B27] hover:bg-[#6A2231] text-[#FAF6EE] text-xs font-semibold uppercase tracking-[0.18em] border border-[#C5A15B]/45 transition-colors"
+                  >
+                    <span>Contact Us for Stitching &amp; Measurements</span>
+                    <ArrowUpRight className="w-4 h-4 text-[#E6CA8A]" />
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={handleResetFilters}
+                    className="px-5 py-3.5 rounded-full bg-[#FAF6EE] text-[#541B27] border border-[#E5DAC8] text-xs font-semibold uppercase tracking-[0.16em] cursor-pointer"
+                  >
+                    View All Costumes
+                  </button>
+                </div>
+              </div>
+            ) : filteredProducts.length === 0 ? (
               <div className="bg-white rounded-2xl border border-[#E8DEC8] p-14 text-center">
                 <p className="font-serif text-2xl text-[#252321]">No items match your filters.</p>
                 <p className="mt-2 text-sm text-[#6A635B]">

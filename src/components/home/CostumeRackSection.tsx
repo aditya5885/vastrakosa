@@ -19,6 +19,7 @@ const CATEGORY_CHIPS: Array<'All Costumes' | DanceTradition> = [
   'Kuchipudi',
   'Mohiniyattam',
   'Kathak',
+  'Cinematic',
   'Jewellery',
   'Accessories',
 ];

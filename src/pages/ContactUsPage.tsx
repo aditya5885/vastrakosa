@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   Mail,
   Phone,
@@ -45,6 +46,7 @@ const FAQS = [
 export const ContactUsPage: React.FC = () => {
   const { showToast } = useStore();
   const { settings } = useLivePlatformSettings();
+  const [searchParams] = useSearchParams();
 
   const displayPhone = settings.compliance?.support_phone || '+61 400 000 000';
   const displayEmail = settings.compliance?.support_email || 'hello@vastrakosa.com.au';
@@ -56,8 +58,15 @@ export const ContactUsPage: React.FC = () => {
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [state, setState] = useState('Victoria (VIC)');
-  const [inquiryType, setInquiryType] = useState('costume-rental');
+  const [inquiryType, setInquiryType] = useState(
+    searchParams.get('inquiry') || 'costume-rental'
+  );
   const [categoryInterest, setCategoryInterest] = useState('Bharatanatyam');
+
+  useEffect(() => {
+    const q = searchParams.get('inquiry');
+    if (q) setInquiryType(q);
+  }, [searchParams]);
   const [message, setMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedTicket, setSubmittedTicket] = useState<string | null>(null);
@@ -294,6 +303,7 @@ export const ContactUsPage: React.FC = () => {
                     >
                       <option value="costume-rental">Costume Rental Enquiry</option>
                       <option value="costume-purchase">Buy Costume / Sizing Help</option>
+                      <option value="stitching-measurements">Custom Stitching &amp; Measurements</option>
                       <option value="become-seller">Become a Seller / List Costume</option>
                       <option value="academy-group">Dance Academy / Group Booking</option>
                       <option value="customer-support">General Support</option>
@@ -309,11 +319,12 @@ export const ContactUsPage: React.FC = () => {
                       className="w-full px-4 py-2.5 rounded-xl bg-[#FAF6EE] border border-[#E5DAC8] text-sm focus:outline-none focus:border-[#541B27]"
                     >
                       <option value="Bharatanatyam">Bharatanatyam</option>
-                      <option value="Kuchipudi">Kuchipudi</option>
                       <option value="Mohiniyattam">Mohiniyattam</option>
+                      <option value="Kuchipudi">Kuchipudi</option>
                       <option value="Kathak">Kathak</option>
+                      <option value="Cinematic">Cinematic</option>
+                      <option value="Lehengas, Shararas & Sarees">Lehengas, Shararas &amp; Sarees</option>
                       <option value="Temple Jewellery">Temple Jewellery</option>
-                      <option value="Ethnic & Festive Wear">Ethnic &amp; Festive Wear</option>
                     </select>
                   </div>
                 </div>

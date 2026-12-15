@@ -5,6 +5,7 @@ export type DanceTradition =
   | 'Kuchipudi'
   | 'Mohiniyattam'
   | 'Kathak'
+  | 'Cinematic'
   | 'Jewellery'
   | 'Accessories';
 

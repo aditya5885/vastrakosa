@@ -1,27 +1,61 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, CalendarCheck2, Coins, MapPin, ShieldCheck, ShoppingBag } from 'lucide-react';
+import {
+  ArrowUpRight,
+  CalendarCheck2,
+  Coins,
+  MapPin,
+  Scissors,
+  ShieldCheck,
+  ShoppingBag,
+  Sparkles,
+} from 'lucide-react';
 
 const PILLARS = [
   {
     num: '01',
     icon: CalendarCheck2,
-    title: 'Rent for the Stage',
-    desc: 'Flexible 3–7 day rentals of Bharatanatyam, Kuchipudi, Mohiniyattam, and Kathak costumes plus Kemp temple jewellery — pressed and sanitised.',
+    title: 'Affordable Stage & Festive Rentals',
+    desc: 'Rent Bharatanatyam, Mohiniyattam, Kuchipudi, Kathak, and Cinematic dance costumes alongside lehengas, shararas, sarees, and traditional temple jewellery.',
   },
   {
     num: '02',
     icon: ShoppingBag,
-    title: 'Buy Authentic Attire',
-    desc: 'Own heirloom Kanchipuram silk dance costumes, stage adornments, and curated Indian ethnic wear delivered straight to your door.',
+    title: 'Buy & Pre-Loved Cultural Attire',
+    desc: 'Shop new and pre-loved Indian traditional wear — lehengas, shararas, handloom sarees, classical dance costumes, and cultural ornaments.',
   },
   {
     num: '03',
     icon: Coins,
-    title: 'List & Earn Commission',
-    desc: 'Don’t let treasured Arangetram costumes sit idle. List them on Vastrakosa to rent or sell across Australia and earn on every booking.',
+    title: 'Give Outfits a Second Life',
+    desc: 'List your treasured dance costumes, sarees, lehengas, or shararas on Vastrakosa to rent or sell across Australia while earning effortlessly.',
   },
 ] as const;
+
+const ATTIRE_HIGHLIGHTS = [
+  {
+    title: 'Lehengas',
+    subtitle: 'Buy & Rent',
+    desc: 'Bridal, sangeet, and festive embroidered lehengas curated for effortless celebrations.',
+  },
+  {
+    title: 'Shararas',
+    subtitle: 'Buy & Rent',
+    desc: 'Graceful flared sharara sets for weddings, cultural nights, and family gatherings.',
+  },
+  {
+    title: 'Sarees',
+    subtitle: 'Buy & Rent',
+    desc: 'Authentic Kanchipuram, Banarasi, and Kerala Kasavu silk sarees with timeless zari borders.',
+  },
+  {
+    title: 'Dance Costumes & Ornaments',
+    subtitle: 'Buy & Rent',
+    desc: 'Bharatanatyam, Mohiniyattam, Kuchipudi, Kathak & Cinematic costumes with Kemp jewellery.',
+  },
+] as const;
+
+const STITCHING_STYLES = ['Bharatanatyam', 'Mohiniyattam', 'Kuchipudi', 'Cinematic'] as const;
 
 export const AboutUsPage: React.FC = () => {
   return (
@@ -43,14 +77,14 @@ export const AboutUsPage: React.FC = () => {
 
         <div className="relative z-10 max-w-[1100px] mx-auto px-5 sm:px-8 text-center">
           <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#E6CA8A]">
-            About Vastrakosa &bull; Australia
+            About Vastrakosa &bull; Sustainable Indian Boutique
           </p>
-          <h1 className="mt-4 font-serif text-4xl sm:text-5xl lg:text-[64px] font-medium text-white leading-[1.05] tracking-tight">
-            Australia&apos;s Home for{' '}
-            <span className="italic text-[#E6CA8A]">Classical Dance Costumes.</span>
+          <h1 className="mt-4 font-serif text-4xl sm:text-5xl lg:text-[62px] font-medium text-white leading-[1.06] tracking-tight">
+            Celebrate tradition, reuse beauty and{' '}
+            <span className="italic text-[#E6CA8A]">share the culture.</span>
           </h1>
-          <p className="mt-5 text-sm sm:text-base text-[#F7E7BE]/85 font-light max-w-2xl mx-auto leading-relaxed">
-            Vastrakosa is a 100% online platform connecting Indian classical dancers, gurus, academies, and families across Australia — making it effortless to rent, buy, or earn from authentic stage costumes and ethnic wear.
+          <p className="mt-5 text-sm sm:text-base text-[#F7E7BE]/90 font-light max-w-2xl mx-auto leading-relaxed">
+            Rent, reuse and rediscover the beauty of Indian traditional attire, classical dance costumes and exquisite ornaments.
           </p>
         </div>
       </section>
@@ -72,21 +106,21 @@ export const AboutUsPage: React.FC = () => {
             <div className="inline-flex items-center gap-3">
               <span className="h-[1px] w-7 bg-[#C5A15B]" />
               <span className="text-[11px] font-semibold uppercase tracking-[0.26em] text-[#541B27]">
-                Why We Built Vastrakosa
+                Our Story &amp; Sustainability Mission
               </span>
             </div>
 
             <h2 className="font-serif text-3xl sm:text-4xl lg:text-[46px] font-medium text-[#252321] leading-[1.12]">
-              Every Sacred Costume Deserves{' '}
-              <span className="italic text-[#541B27]">Another Stage.</span>
+              Giving Beautiful Traditional Outfits a{' '}
+              <span className="italic text-[#541B27]">Second Life.</span>
             </h2>
 
-            <p className="text-sm sm:text-[15px] text-[#6A635B] font-light leading-relaxed">
-              Across Australia, thousands of breathtaking Bharatanatyam, Kuchipudi, Mohiniyattam, and Kathak costumes are worn once for an Arangetram or annual recital and then stored away for years — while new students and dance schools struggle to source authentic silk costumes locally.
+            <p className="text-sm sm:text-[15.5px] text-[#252321]/90 font-normal leading-relaxed">
+              A sustainable fashion boutique specialising in Indian traditional clothing, classical dance costumes, jewellery and cultural ornaments. We offer affordable rental and pre-loved sales, giving beautiful traditional outfits and accessories a second life while preserving and celebrating Indian cultural heritage.
             </p>
 
             <p className="text-sm sm:text-[15px] text-[#6A635B] font-light leading-relaxed">
-              Vastrakosa bridges that gap completely online. Whether you want to rent a costume for a weekend performance, purchase an heirloom silk ensemble, or list your own wardrobe to earn commission, we handle discovery, care standards, and Australia-wide dispatch.
+              Whether you are looking to buy or rent stunning lehengas, shararas, and handloom sarees for a wedding or festive celebration, or need an authentic Bharatanatyam, Mohiniyattam, Kuchipudi, Kathak, or Cinematic dance costume for your next performance, Vastrakosa connects you across Australia completely online.
             </p>
 
             <div className="pt-3 flex flex-wrap items-center gap-6 text-xs text-[#541B27] font-medium">
@@ -96,22 +130,68 @@ export const AboutUsPage: React.FC = () => {
               </span>
               <span className="inline-flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-[#C5A15B]" />
-                Sanitised &amp; Stage-Inspected
+                Sanitised, Pressed &amp; Stage-Ready
               </span>
             </div>
           </div>
         </div>
       </section>
 
+      {/* Buy & Rent Traditional Attire: Lehengas, Shararas, Sarees & Dance Costumes */}
+      <section className="py-16 sm:py-20 bg-white border-y border-[#E8DEC8]">
+        <div className="max-w-[1320px] mx-auto px-5 sm:px-8 lg:px-12">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#C5A15B]">
+                Buy &amp; Rent Across Australia
+              </p>
+              <h2 className="mt-2 font-serif text-3xl sm:text-4xl lg:text-[44px] font-medium text-[#252321]">
+                Lehengas, Shararas, Sarees &amp;{' '}
+                <span className="italic text-[#541B27]">Dance Costumes</span>
+              </h2>
+            </div>
+            <Link
+              to="/shop"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#541B27] border-b border-[#C5A15B] pb-1 self-start md:self-auto"
+            >
+              <span>Browse Full Collection</span>
+              <ArrowUpRight className="w-4 h-4 text-[#C5A15B]" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {ATTIRE_HIGHLIGHTS.map((item) => (
+              <div
+                key={item.title}
+                className="p-6 rounded-2xl bg-[#FAF6EE] border border-[#E5DAC8] flex flex-col justify-between"
+              >
+                <div>
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-[#C5A15B]/45 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#541B27]">
+                    <Sparkles className="w-3 h-3 text-[#C5A15B]" />
+                    {item.subtitle}
+                  </span>
+                  <h3 className="mt-4 font-serif text-2xl font-medium text-[#252321]">
+                    {item.title}
+                  </h3>
+                  <p className="mt-2 text-xs sm:text-sm text-[#6A635B] font-light leading-relaxed">
+                    {item.desc}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* 3 Pillars Section */}
-      <section className="py-20 bg-white border-y border-[#E8DEC8]">
+      <section className="py-20 bg-[#FAF6EE]">
         <div className="max-w-[1320px] mx-auto px-5 sm:px-8 lg:px-12">
           <div className="text-center max-w-xl mx-auto mb-12">
             <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#C5A15B]">
-              How We Serve Dancers
+              How Vastrakosa Works
             </p>
             <h2 className="mt-2 font-serif text-3xl sm:text-5xl font-medium text-[#252321]">
-              One Platform. <span className="italic text-[#541B27]">Three Ways.</span>
+              One Boutique. <span className="italic text-[#541B27]">Three Ways.</span>
             </h2>
           </div>
 
@@ -119,7 +199,7 @@ export const AboutUsPage: React.FC = () => {
             {PILLARS.map(({ num, icon: Icon, title, desc }) => (
               <div
                 key={num}
-                className="p-8 rounded-2xl bg-[#FAF6EE] border border-[#E5DAC8] flex flex-col justify-between"
+                className="p-8 rounded-2xl bg-white border border-[#E5DAC8] flex flex-col justify-between shadow-xs"
               >
                 <div>
                   <div className="flex items-center justify-between mb-6">
@@ -137,12 +217,55 @@ export const AboutUsPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Bottom Full-Bleed Editorial Banner (Same Sculptural Style as Grace Worthy of the Stage) */}
+      {/* Styling & Tailoring — Custom Stitching & Measurements */}
+      <section className="py-16 sm:py-20 bg-white border-t border-[#E8DEC8]">
+        <div className="max-w-[1320px] mx-auto px-5 sm:px-8 lg:px-12">
+          <div className="rounded-3xl bg-[#2A0810] text-white p-8 sm:p-12 border border-[#C5A15B]/40 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+            <div className="max-w-2xl space-y-4">
+              <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.26em] text-[#E6CA8A]">
+                <Scissors className="w-4 h-4" />
+                <span>Styling &amp; Tailoring</span>
+              </div>
+              <h2 className="font-serif text-3xl sm:text-4xl font-medium text-white leading-tight">
+                Contact Us for Custom{' '}
+                <span className="italic text-[#E6CA8A]">Stitching &amp; Measurements</span>
+              </h2>
+              <p className="text-sm text-[#F7E7BE]/85 font-light leading-relaxed">
+                Need bespoke costume stitching, pleated fan tailoring, or exact dancer measurements? Reach out to our tailoring specialists for made-to-measure stage costumes.
+              </p>
+              <div className="flex flex-wrap gap-2 pt-1">
+                {STITCHING_STYLES.map((style) => (
+                  <span
+                    key={style}
+                    className="px-3.5 py-1.5 rounded-full bg-white/10 border border-[#E6CA8A]/45 text-xs font-medium text-[#FAF6EE]"
+                  >
+                    {style}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="shrink-0">
+              <Link
+                to="/contact?inquiry=stitching-measurements"
+                className="group inline-flex items-center gap-2.5 px-7 py-4 rounded-full bg-[#E6CA8A] hover:bg-[#F3DCA2] text-[#251015] text-xs font-bold uppercase tracking-[0.18em] shadow-lg transition-all hover:-translate-y-0.5"
+              >
+                <span>Contact for Stitching</span>
+                <ArrowUpRight className="w-4 h-4 text-[#541B27] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Bottom Full-Bleed Editorial Banner */}
       <section className="relative w-full min-h-[500px] sm:min-h-[580px] overflow-hidden bg-[#140A08] flex items-center border-t border-[#C5A15B]/30">
         <div className="absolute inset-0 z-0">
           <img
             src="/vastrakosa-about-banner.jpg"
             alt="Classical Indian dancer in emerald and crimson-gold Kanchipuram silk beside a glowing brass lamp"
+            loading="lazy"
+            decoding="async"
             className="w-full h-full object-cover object-left sm:object-center"
           />
           <div

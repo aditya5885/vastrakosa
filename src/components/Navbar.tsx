@@ -15,6 +15,7 @@ const DANCE_COLLECTIONS = [
   { label: 'Kuchipudi Costumes', query: 'Kuchipudi' },
   { label: 'Mohiniyattam Costumes', query: 'Mohiniyattam' },
   { label: 'Kathak Ensembles', query: 'Kathak' },
+  { label: 'Cinematic Dance Costumes', query: 'Cinematic' },
   { label: 'Temple Jewellery & Ornaments', query: 'Jewelry & Accessories' },
   { label: 'All Dance Collections', query: '' },
 ];
