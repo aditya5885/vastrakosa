@@ -1,7 +1,8 @@
 /** Shared, framework-free helpers for the buyer auth screens. */
 
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-export const PHONE_RE = /^[6-9]\d{9}$/;
+/** Australian mobile (04XXXXXXXX) — existing Indian 10-digit numbers remain valid. */
+export const PHONE_RE = /^(04\d{8}|[6-9]\d{9})$/;
 
 /** Only allow same-origin relative paths to avoid open-redirects. */
 export function safeRedirect(raw: string | null | undefined, fallback = '/'): string {
@@ -13,6 +14,8 @@ export function safeRedirect(raw: string | null | undefined, fallback = '/'): st
 
 export function normalizePhone(raw: string): string {
   const digits = raw.replace(/\D/g, '');
+  if (digits.length === 11 && digits.startsWith('614')) return `0${digits.slice(2)}`; // +61 4XX XXX XXX
+  if (digits.length === 9 && digits.startsWith('4')) return `0${digits}`; // 4XX XXX XXX
   return digits.length === 12 && digits.startsWith('91') ? digits.slice(2) : digits;
 }
 

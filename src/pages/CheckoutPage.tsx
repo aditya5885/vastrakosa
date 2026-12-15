@@ -233,7 +233,7 @@ export const CheckoutPage: React.FC = () => {
         shippingAddress = found || addresses[0];
       }
 
-      const generatedId = `CF-${Math.floor(100000 + Math.random() * 900000)}`;
+      const generatedId = `VK-${Math.floor(100000 + Math.random() * 900000)}`;
 
       // API call to create order with matching orderNumber
       const orderRes = await ordersApi.createOrder({

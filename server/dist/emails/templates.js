@@ -3,18 +3,18 @@ const escape = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;',
 function layout(title, bodyHtml) {
     return `<!doctype html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(title)}</title></head>
-<body style="margin:0;background:#FAF7F2;font-family:Segoe UI,Helvetica,Arial,sans-serif;color:#223B28">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FAF7F2;padding:32px 12px">
+<body style="margin:0;background:#FAF6EE;font-family:Segoe UI,Helvetica,Arial,sans-serif;color:#252321">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FAF6EE;padding:32px 12px">
     <tr><td align="center">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border:1px solid #EAE5DB;border-radius:20px;overflow:hidden">
-        <tr><td style="background:#243F29;padding:22px 28px">
-          <span style="font-family:Georgia,serif;font-size:22px;font-weight:bold;color:#FAF7F2">${escape(env.APP_NAME)}</span>
-          <div style="font-size:10px;letter-spacing:2px;color:#A3B8A5;margin-top:2px">HERITAGE • HANDLOOM • CURATED</div>
+        <tr><td style="background:#541B27;padding:22px 28px;border-bottom:3px solid #C5A15B">
+          <span style="font-family:Georgia,serif;font-size:22px;font-weight:bold;color:#F7F2E9">${escape(env.APP_NAME)}</span>
+          <div style="font-size:10px;letter-spacing:2px;color:#E6CA8A;margin-top:2px">CLASSICAL DANCE COSTUMES • RENT • BUY • SELL</div>
         </td></tr>
         <tr><td style="padding:28px">${bodyHtml}</td></tr>
-        <tr><td style="padding:18px 28px;border-top:1px solid #EEEAE2;font-size:11px;color:#7E8F80">
+        <tr><td style="padding:18px 28px;border-top:1px solid #EEEAE2;font-size:11px;color:#8A7F72">
           You received this email because of activity on your ${escape(env.APP_NAME)} account.
-          If this wasn't you, you can safely ignore it${env.SUPPORT_EMAIL ? ` or contact <a href="mailto:${escape(env.SUPPORT_EMAIL)}" style="color:#2E4D34">${escape(env.SUPPORT_EMAIL)}</a>` : ''}.
+          If this wasn't you, you can safely ignore it${env.SUPPORT_EMAIL ? ` or contact <a href="mailto:${escape(env.SUPPORT_EMAIL)}" style="color:#541B27">${escape(env.SUPPORT_EMAIL)}</a>` : ''}.
         </td></tr>
       </table>
     </td></tr>

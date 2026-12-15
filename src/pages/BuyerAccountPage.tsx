@@ -13,11 +13,13 @@ import {
   ShieldCheck,
   Printer,
   X,
-  FileText
+  FileText,
+  Sparkles
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { formatRupees } from '../utils/currency';
 import { INDIAN_STATES } from '../data/indianStates';
+import { MyRentalsPanel, useMyRentals } from '../components/account/MyRentalsPanel';
 
 export const BuyerAccountPage: React.FC = () => {
   const navigate = useNavigate();
@@ -79,6 +81,8 @@ export const BuyerAccountPage: React.FC = () => {
   };
 
   const wishlistedProducts = products.filter((p) => wishlist.includes(p.id));
+  const { data: rentalsData } = useMyRentals(Boolean(user));
+  const rentalCount = rentalsData?.results?.length ?? 0;
 
   return (
     <div className="bg-[#FAF7F2] min-h-screen py-8 sm:py-12 border-b border-[#ECE7DD]">
@@ -107,7 +111,7 @@ export const BuyerAccountPage: React.FC = () => {
                 </span>
               </div>
               <p className="text-xs text-[#6A635B] mt-0.5 break-all">
-                {user?.email}{user?.phone ? ` • +91 ${user.phone}` : ''}
+                {user?.email}{user?.phone ? ` • ${user.phone}` : ''}
               </p>
             </div>
           </div>
@@ -141,6 +145,7 @@ export const BuyerAccountPage: React.FC = () => {
           <div className="lg:col-span-3 bg-white rounded-2xl lg:rounded-3xl p-2 lg:p-3 border border-[#ECE7DD] shadow-xs flex lg:flex-col overflow-x-auto no-scrollbar gap-1.5 lg:gap-0 lg:space-y-1">
             {[
               { id: 'orders', label: 'My Orders', icon: Package, badge: orders.length },
+              { id: 'rentals', label: 'My Rentals', icon: Sparkles, badge: rentalCount },
               { id: 'bookings', label: 'Service Bookings', icon: Calendar, badge: bookings.length },
               { id: 'addresses', label: 'Delivery Addresses', icon: MapPin, badge: addresses.length },
               { id: 'wishlist', label: 'My Wishlist', icon: Heart, badge: wishlist.length },
@@ -313,6 +318,9 @@ export const BuyerAccountPage: React.FC = () => {
                 )}
               </div>
             )}
+
+            {/* RENTALS TAB */}
+            {currentTab === 'rentals' && <MyRentalsPanel />}
 
             {/* 2. SERVICE BOOKINGS TAB */}
             {currentTab === 'bookings' && (

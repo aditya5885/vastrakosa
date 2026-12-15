@@ -250,9 +250,13 @@ vendorRouter.post('/auth/register/', async (req, res) => {
         if (existing.role === 'VENDOR' || existing.vendorProfile) {
             throw new ApiError(400, 'email_exists', 'This email is already registered as a seller.');
         }
-        // Existing customer/buyer applying to become a seller
+        // Existing customer/buyer applying to become a seller — must prove ownership with their current password
         if (existing.role === 'CUSTOMER') {
-            const passwordHash = password ? await bcrypt.hash(password, 12) : existing.passwordHash;
+            const ownsAccount = Boolean(existing.passwordHash) && (await bcrypt.compare(String(password), existing.passwordHash));
+            if (!ownsAccount) {
+                throw new ApiError(400, 'email_exists', 'This email already has a customer account. Enter that account’s current password to upgrade it to a seller account.');
+            }
+            const passwordHash = existing.passwordHash;
             const storeSlug = (businessName || fullName).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || `store-${Date.now().toString(36)}`;
             const user = await prisma.$transaction(async (tx) => {
                 const u = await tx.user.update({
@@ -2880,6 +2884,12 @@ vendorRouter.get('/notifications/', requireAuth('VENDOR'), async (req, res) => {
         take: 5,
     });
     // 4. Low stock products
+    const recentRentals = await prisma.rentalBooking.findMany({
+        where: { vendorId: v.id },
+        include: { product: { select: { title: true } } },
+        orderBy: { createdAt: 'desc' },
+        take: 10,
+    });
     const lowStockProducts = await prisma.product.findMany({
         where: {
             vendorId: v.id,
@@ -2911,6 +2921,17 @@ vendorRouter.get('/notifications/', requireAuth('VENDOR'), async (req, res) => {
             link: '/vendor/services',
             time: formatTimeAgo(b.createdAt),
             created_at: b.createdAt.toISOString(),
+        });
+    }
+    for (const r of recentRentals) {
+        alerts.push({
+            id: `rnt_${r.id}`,
+            type: 'order',
+            title: r.status === 'PENDING' ? `New Rental Request #${r.bookingCode}` : `Rental #${r.bookingCode} · ${r.status.toLowerCase()}`,
+            desc: `${r.renterName} rented "${r.product?.title || 'costume'}" (size ${r.size}) from ${r.startDate.toISOString().slice(0, 10)} for ${r.durationDays} days.`,
+            link: '/vendor/rentals',
+            time: formatTimeAgo(r.createdAt),
+            created_at: r.createdAt.toISOString(),
         });
     }
     for (const t of recentTickets) {
@@ -3124,9 +3145,49 @@ function serializeVendorProduct(p) {
         tags: Array.isArray(p.tags) ? p.tags : [],
         translations: p.titleI18n || {},
         rejection_reason: p.rejectionReason,
+        listing_type: p.listingType || 'BUY',
+        rental_price_3day: p.rentalPrice3DayPaise != null ? Math.round(p.rentalPrice3DayPaise / 100) : null,
+        rental_price_5day: p.rentalPrice5DayPaise != null ? Math.round(p.rentalPrice5DayPaise / 100) : null,
+        rental_price_7day: p.rentalPrice7DayPaise != null ? Math.round(p.rentalPrice7DayPaise / 100) : null,
+        security_deposit: Math.round((p.securityDepositPaise || 0) / 100),
         created_at: p.createdAt.toISOString(),
         updated_at: p.updatedAt.toISOString(),
     };
+}
+/** Parses rental listing fields (whole rupees from the form) into DB columns (paise). */
+function parseRentalFields(data) {
+    const out = {};
+    const lt = String(data.listing_type ?? data.listingType ?? '').toUpperCase();
+    if (lt === 'BUY' || lt === 'RENT' || lt === 'BOTH')
+        out.listingType = lt;
+    const toPaise = (v) => {
+        if (v === undefined)
+            return undefined;
+        if (v === null || v === '')
+            return null;
+        const n = Number(v);
+        if (!Number.isFinite(n) || n < 0)
+            throw new ApiError(400, 'validation_error', 'Rental prices must be positive numbers.');
+        return Math.round(n * 100);
+    };
+    const r3 = toPaise(data.rental_price_3day);
+    const r5 = toPaise(data.rental_price_5day);
+    const r7 = toPaise(data.rental_price_7day);
+    const dep = toPaise(data.security_deposit);
+    if (r3 !== undefined)
+        out.rentalPrice3DayPaise = r3;
+    if (r5 !== undefined)
+        out.rentalPrice5DayPaise = r5;
+    if (r7 !== undefined)
+        out.rentalPrice7DayPaise = r7;
+    if (dep !== undefined)
+        out.securityDepositPaise = dep ?? 0;
+    return out;
+}
+function assertRentalPricing(listingType, rentalPrice3DayPaise) {
+    if ((listingType === 'RENT' || listingType === 'BOTH') && !rentalPrice3DayPaise) {
+        throw new ApiError(400, 'validation_error', 'Please enter a 3-day rental price for costumes listed for rent.');
+    }
 }
 vendorRouter.get('/products/:id/', requireAuth('VENDOR'), async (req, res) => {
     const v = await getVendorForUser(req.user.id);
@@ -3173,6 +3234,8 @@ vendorRouter.post('/products/', requireAuth('VENDOR'), async (req, res) => {
         gallery = [primaryImage];
     const totalStock = typeof data.stock === 'number' ? data.stock : (typeof data.total_stock === 'number' ? data.total_stock : 10);
     const initialStatus = data.submit_for_review ? ProductStatusEnum.PENDING_APPROVAL : ProductStatusEnum.DRAFT;
+    const rentalFields = parseRentalFields(data);
+    assertRentalPricing(rentalFields.listingType, rentalFields.rentalPrice3DayPaise);
     const product = await prisma.$transaction(async (tx) => {
         await reserveVendorListing(tx, v.id, req.user.id);
         const p = await tx.product.create({
@@ -3190,6 +3253,7 @@ vendorRouter.post('/products/', requireAuth('VENDOR'), async (req, res) => {
                 images: gallery,
                 description: data.description || '',
                 status: initialStatus,
+                ...rentalFields,
                 isCustomCategory,
                 requestedCategoryName: data.requested_category_name || data.custom_category_name || null,
                 requestedSubcategoryName: data.requested_subcategory_name || data.custom_subcategory || null,
@@ -3287,6 +3351,8 @@ vendorRouter.patch('/products/:id/', requireAuth('VENDOR'), async (req, res) => 
     if (data.description !== undefined) {
         updateData.description = data.description;
     }
+    Object.assign(updateData, parseRentalFields(data));
+    assertRentalPricing(updateData.listingType ?? existing.listingType, updateData.rentalPrice3DayPaise !== undefined ? updateData.rentalPrice3DayPaise : existing.rentalPrice3DayPaise);
     if (data.attributes !== undefined) {
         updateData.attributes = data.attributes;
     }

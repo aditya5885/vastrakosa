@@ -220,7 +220,7 @@ const CUSTOMER_NAMES = [
 
 export const DEMO_RECENT_ORDERS: RecentOrder[] = CUSTOMER_NAMES.map((name, i) => ({
   id: `demo_ord_${i + 1}`,
-  order_number: `CF-${String(2410001 + i)}`,
+  order_number: `VK-${String(2410001 + i)}`,
   customer_first_name: name,
   amount_paise: Math.round((1200 + seededRandom(i * 3 + 5) * 8800) * 100),
   status: ORDER_STATUSES[i],

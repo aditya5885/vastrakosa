@@ -18,6 +18,7 @@ import { ProductAttributesSection } from '../components/ProductAttributesSection
 import { ProductVariantsSection } from '../components/ProductVariantsSection';
 import { ProductMediaSection } from '../components/ProductMediaSection';
 import { ProductPricingSection } from '../components/ProductPricingSection';
+import { ProductListingTypeSection, type ListingType, type RentalPricing } from '../components/ProductListingTypeSection';
 import { ProductShippingSection } from '../components/ProductShippingSection';
 import { ProductWholesaleSection } from '../components/ProductWholesaleSection';
 import { ProductStickyActionBar } from '../components/ProductStickyActionBar';
@@ -112,6 +113,15 @@ export const VendorProductFormPage: React.FC = () => {
   const [hsn, setHsn] = useState<string>('');
   const [baseSku, setBaseSku] = useState<string>('');
   const [stock, setStock] = useState<number>(10);
+
+  // Sell / Rent listing
+  const [listingType, setListingType] = useState<ListingType>('BUY');
+  const [rentalPricing, setRentalPricing] = useState<RentalPricing>({
+    rental_price_3day: null,
+    rental_price_5day: null,
+    rental_price_7day: null,
+    security_deposit: null,
+  });
 
   // Shipping
   const [shipping, setShipping] = useState<ProductShippingConfig>({
@@ -270,6 +280,13 @@ export const VendorProductFormPage: React.FC = () => {
     setHsn(initialProduct.hsn || '');
     setBaseSku(initialProduct.sku || '');
     setStock(initialProduct.total_stock || 10);
+    setListingType((initialProduct.listing_type as ListingType) || 'BUY');
+    setRentalPricing({
+      rental_price_3day: initialProduct.rental_price_3day ?? null,
+      rental_price_5day: initialProduct.rental_price_5day ?? null,
+      rental_price_7day: initialProduct.rental_price_7day ?? null,
+      security_deposit: initialProduct.security_deposit ?? null,
+    });
 
     if (initialProduct.shipping) {
       setShipping(initialProduct.shipping);
@@ -362,8 +379,12 @@ export const VendorProductFormPage: React.FC = () => {
       stock: !hasColors ? stock : undefined,
       shipping,
       wholesale,
+      listing_type: listingType,
+      ...rentalPricing,
     };
   }, [
+    listingType,
+    rentalPricing,
     selectedCategoryId,
     requestedCategoryName,
     selectedSubcategory,
@@ -537,6 +558,12 @@ export const VendorProductFormPage: React.FC = () => {
   // Submit for Review Trigger
   const handleSubmitForReview = () => {
     const payload = buildCurrentPayload();
+    if ((listingType === 'RENT' || listingType === 'BOTH') && !rentalPricing.rental_price_3day) {
+      setFieldErrors({ rental_price_3day: 'Enter a 3-day rental price.' });
+      setErrorList([{ path: 'rental_price_3day', message: 'Enter a 3-day rental price.', sectionId: 'section-listing-type' }]);
+      toast.error('Please enter a 3-day rental price for costumes listed for rent.');
+      return;
+    }
     const validation = validateProductSubmission(payload, currentCategory);
 
     if (!validation.success) {
@@ -808,6 +835,22 @@ export const VendorProductFormPage: React.FC = () => {
           }}
           onVideoChange={(vid) => {
             setVideoUpload(vid);
+            markDirty();
+          }}
+          fieldErrors={fieldErrors}
+          readOnly={isPendingReview}
+        />
+
+        {/* SELL / RENT LISTING */}
+        <ProductListingTypeSection
+          listingType={listingType}
+          rental={rentalPricing}
+          onListingTypeChange={(val) => {
+            setListingType(val);
+            markDirty();
+          }}
+          onRentalChange={(val) => {
+            setRentalPricing(val);
             markDirty();
           }}
           fieldErrors={fieldErrors}

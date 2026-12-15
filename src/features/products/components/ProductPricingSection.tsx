@@ -175,7 +175,7 @@ export const ProductPricingSection: React.FC<ProductPricingSectionProps> = ({
             disabled={readOnly}
             value={sku}
             onChange={(e) => onSkuChange(e.target.value)}
-            placeholder="e.g. CF-TERRA-CARAFE"
+            placeholder="e.g. VK-BHARAT-RED-M"
             hint="Unique stock keeping identifier."
             error={fieldErrors['sku']}
           />

@@ -5,10 +5,58 @@ import { prisma } from '../../lib/prisma.js';
 import { ApiError } from '../../lib/errors.js';
 import { bearerToken, requireAuth } from '../../middleware/auth.js';
 import { sha256 } from '../../lib/crypto.js';
-import { emitToAdmin, emitToVendor } from '../../socket.js';
+import { emitToAdmin, emitToVendor, emitToUser } from '../../socket.js';
+import { sendMail } from '../../lib/mailer.js';
+import { env } from '../../config/env.js';
+import { rentalBookedAdminTemplate, rentalBookedCustomerTemplate, rentalBookedVendorTemplate, rentalStatusCustomerTemplate, rentalStatusStaffTemplate, } from '../../emails/rentalTemplates.js';
 export const rentalsRouter = Router();
 export const vendorRentalsRouter = Router();
 export const adminRentalsRouter = Router();
+/** Sends an email without ever failing the request; logs the outcome. */
+async function safeSend(label, to, tpl) {
+    if (!to) {
+        console.warn(`[rental:email] ${label} skipped — no recipient configured`);
+        return;
+    }
+    try {
+        await sendMail({ to, ...tpl });
+        console.log(`[rental:email] ${label} sent → ${to}`);
+    }
+    catch (err) {
+        console.error(`[rental:email] ${label} failed → ${to}:`, err.message);
+    }
+}
+async function vendorEmailFor(vendorId) {
+    if (!vendorId)
+        return null;
+    const v = await prisma.vendorProfile.findUnique({ where: { id: vendorId }, include: { user: true } });
+    return v?.email || v?.user?.email || null;
+}
+const adminEmail = () => env.ADMIN_EMAIL || env.SUPPORT_EMAIL || null;
+/** Notifies customer, super admin and seller about a new booking. Awaited so serverless hosts deliver before the response ends. */
+async function notifyRentalCreated(booking) {
+    const vendorEmail = await vendorEmailFor(booking.vendorId);
+    await Promise.allSettled([
+        safeSend(`customer confirmation ${booking.bookingCode}`, booking.renterEmail, rentalBookedCustomerTemplate(booking)),
+        safeSend(`admin alert ${booking.bookingCode}`, adminEmail(), rentalBookedAdminTemplate(booking)),
+        vendorEmail ? safeSend(`seller alert ${booking.bookingCode}`, vendorEmail, rentalBookedVendorTemplate(booking)) : Promise.resolve(),
+    ]);
+}
+/** Notifies customer + the other party when a rental status changes. */
+async function notifyRentalStatus(booking, changedBy) {
+    const jobs = [
+        safeSend(`customer status ${booking.bookingCode}`, booking.renterEmail, rentalStatusCustomerTemplate(booking)),
+    ];
+    if (changedBy === 'vendor') {
+        jobs.push(safeSend(`admin status ${booking.bookingCode}`, adminEmail(), rentalStatusStaffTemplate(booking, 'admin')));
+    }
+    else {
+        const vendorEmail = await vendorEmailFor(booking.vendorId);
+        if (vendorEmail)
+            jobs.push(safeSend(`seller status ${booking.bookingCode}`, vendorEmail, rentalStatusStaffTemplate(booking, 'vendor')));
+    }
+    await Promise.allSettled(jobs);
+}
 const createRentalSchema = z.object({
     productId: z.string().min(1),
     startDate: z.string().min(8), // ISO date YYYY-MM-DD
@@ -195,6 +243,9 @@ rentalsRouter.post('/', async (req, res) => {
     if (product.vendorId) {
         emitToVendor(product.vendorId, 'rental_created', { bookingCode: booking.bookingCode, productTitle: product.title });
     }
+    if (buyerId)
+        emitToUser(buyerId, 'rental_created', { bookingCode: booking.bookingCode });
+    await notifyRentalCreated(booking);
     res.status(201).json({
         message: 'Rental booking confirmed and bond held safely.',
         rental: formatRental(booking),
@@ -245,6 +296,13 @@ vendorRentalsRouter.patch('/:id/status', requireAuth('VENDOR'), async (req, res)
     const existing = await prisma.rentalBooking.findUnique({ where: { id: String(req.params.id) } });
     if (!existing)
         throw new ApiError(404, 'not_found', 'Rental booking not found.');
+    // Sellers may only manage rentals of their own costumes
+    if (req.user.role !== 'ADMIN') {
+        const vendor = await prisma.vendorProfile.findUnique({ where: { userId: req.user.id } });
+        if (!vendor || existing.vendorId !== vendor.id) {
+            throw new ApiError(403, 'forbidden', 'You can only manage rentals of your own costumes.');
+        }
+    }
     const updateData = { status };
     if (trackingCode)
         updateData.trackingCode = String(trackingCode);
@@ -261,6 +319,8 @@ vendorRentalsRouter.patch('/:id/status', requireAuth('VENDOR'), async (req, res)
         include: { product: true, vendor: true },
     });
     emitToAdmin('rental_updated', { bookingCode: updated.bookingCode, status: updated.status });
+    if (existing.status !== updated.status)
+        await notifyRentalStatus(updated, 'vendor');
     res.json({ rental: formatRental(updated) });
 });
 /* -------------------------------------------------------------------------- */
@@ -307,6 +367,10 @@ adminRentalsRouter.patch('/:id', requireAuth('ADMIN'), async (req, res) => {
         data: updateData,
         include: { product: true, vendor: true },
     });
+    if (updated.vendorId)
+        emitToVendor(updated.vendorId, 'rental_updated', { bookingCode: updated.bookingCode, status: updated.status });
+    if (existing.status !== updated.status)
+        await notifyRentalStatus(updated, 'admin');
     res.json({ rental: formatRental(updated) });
 });
 //# sourceMappingURL=rentals.routes.js.map

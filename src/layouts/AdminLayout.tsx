@@ -98,7 +98,22 @@ export const AdminLayout: React.FC = () => {
   });
   const pendingTicketCount = ticketsData?.open_count ?? (Array.isArray(ticketsData?.tickets) ? ticketsData.tickets.length : 0);
 
-  const totalAlertCount = pendingProductCount + pendingSellerCount + pendingReturnCount + pendingPayoutCount + pendingOrderCount + pendingTicketCount;
+  // Live pending rental bookings (awaiting seller confirmation)
+  const { data: rentalsData } = useQuery<{ results?: { status: string }[] }>({
+    queryKey: ['admin-rentals-alerts'],
+    queryFn: async () => {
+      try {
+        const res = await axiosClient.get('/api/v1/admin/rentals');
+        return res.data;
+      } catch {
+        return { results: [] };
+      }
+    },
+    refetchInterval: 15000,
+  });
+  const pendingRentalCount = (rentalsData?.results || []).filter((r) => r.status === 'PENDING').length;
+
+  const totalAlertCount = pendingProductCount + pendingSellerCount + pendingReturnCount + pendingPayoutCount + pendingOrderCount + pendingTicketCount + pendingRentalCount;
 
   // Close menus on outside click
   useEffect(() => {
@@ -208,6 +223,8 @@ export const AdminLayout: React.FC = () => {
             path: '/admin/rentals',
             icon: <Sparkles className="w-4 h-4" />,
             module: 'orders',
+            badge: pendingRentalCount > 0 ? `${pendingRentalCount} new` : undefined,
+            badgeColor: 'bg-[#F7EDEF] text-[#541B27] border-[#E8CDD3]',
           },
           {
             label: 'Product Reviews',
@@ -284,7 +301,7 @@ export const AdminLayout: React.FC = () => {
         ],
       },
     ];
-  }, [pendingProductCount, pendingSellerCount, pendingReturnCount, pendingPayoutCount]);
+  }, [pendingProductCount, pendingSellerCount, pendingReturnCount, pendingPayoutCount, pendingRentalCount]);
 
   // Filter groups and items based on permissions
   const visibleGroups = useMemo(() => {
@@ -404,6 +421,26 @@ export const AdminLayout: React.FC = () => {
                           </p>
                           <p className="text-[11px] text-[#6A635B]">
                             New customer orders placed awaiting packaging & courier dispatch.
+                          </p>
+                        </div>
+                      </Link>
+                    )}
+
+                    {pendingRentalCount > 0 && (
+                      <Link
+                        to="/admin/rentals"
+                        onClick={() => setNotifDropdownOpen(false)}
+                        className="flex items-start gap-3 px-4 py-3 hover:bg-[#FAF7F2] transition-colors"
+                      >
+                        <div className="w-8 h-8 rounded-lg bg-[#F7EDEF] border border-[#E8CDD3] flex items-center justify-center text-[#541B27] shrink-0 mt-0.5">
+                          <Sparkles className="w-4 h-4" />
+                        </div>
+                        <div className="text-left">
+                          <p className="text-xs font-semibold text-[#252321]">
+                            {pendingRentalCount} new rental booking{pendingRentalCount > 1 ? 's' : ''}
+                          </p>
+                          <p className="text-[11px] text-[#6A635B]">
+                            Costume rentals awaiting seller confirmation &amp; dispatch.
                           </p>
                         </div>
                       </Link>

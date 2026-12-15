@@ -25,7 +25,7 @@ export const BuyerRegisterPage: React.FC = () => {
   if (isAuthenticated) return <Navigate to={redirect} replace />;
 
   const update = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = key === 'phone' ? e.target.value.replace(/[^\d]/g, '').slice(0, 10) : e.target.value;
+    const value = key === 'phone' ? e.target.value.replace(/[^\d+ ]/g, '').slice(0, 15) : e.target.value;
     setForm((f) => ({ ...f, [key]: value }));
     setErrors((x) => ({ ...x, [key]: undefined }));
   };
@@ -34,7 +34,7 @@ export const BuyerRegisterPage: React.FC = () => {
     const e: Partial<Record<Fields, string>> = {};
     if (form.name.trim().length < 2) e.name = 'Please enter your full name.';
     if (!EMAIL_RE.test(form.email.trim())) e.email = 'Enter a valid email address.';
-    if (!PHONE_RE.test(normalizePhone(form.phone))) e.phone = 'Enter a valid 10-digit Indian mobile number.';
+    if (!PHONE_RE.test(normalizePhone(form.phone))) e.phone = 'Enter a valid Australian mobile number, e.g. 0412 345 678.';
     if (!isPasswordValid(form.password)) e.password = 'Use 8+ characters with at least one letter and one number.';
     if (!form.confirm) e.confirm = 'Please confirm your password.';
     else if (form.confirm !== form.password) e.confirm = 'Passwords do not match.';
@@ -120,8 +120,8 @@ export const BuyerRegisterPage: React.FC = () => {
             type="tel"
             inputMode="numeric"
             label="Mobile number"
-            prefix="+91"
-            placeholder="98XXXXXXXX"
+            prefix="+61"
+            placeholder="04XX XXX XXX"
             autoComplete="tel-national"
             value={form.phone}
             onChange={update('phone')}

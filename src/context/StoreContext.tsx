@@ -581,7 +581,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   ): BuyerBooking => {
     const newBooking: BuyerBooking = {
       ...bookingData,
-      id: customId || `CF-SRV-${Math.floor(100000 + Math.random() * 900000)}`,
+      id: customId || `VK-SRV-${Math.floor(100000 + Math.random() * 900000)}`,
       createdAt: new Date().toISOString(),
       status: 'Requested',
     };

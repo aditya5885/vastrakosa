@@ -58,7 +58,7 @@ export const ordersApi = {
   async createOrder(orderData: CreateOrderRequest): Promise<ApiResponse<CreateOrderResponse>> {
     const fallback: CreateOrderResponse = {
       orderId: `ord-${Date.now()}`,
-      orderNumber: orderData.orderNumber || `CF-${Math.floor(100000 + Math.random() * 900000)}`,
+      orderNumber: orderData.orderNumber || `VK-${Math.floor(100000 + Math.random() * 900000)}`,
       status: 'processing',
       total: orderData.totalAmount,
       createdAt: new Date().toISOString(),

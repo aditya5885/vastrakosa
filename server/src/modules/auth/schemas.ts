@@ -2,6 +2,8 @@ import { z } from 'zod';
 
 const normalizePhone = (raw: string) => {
   const digits = String(raw || '').replace(/\D/g, '');
+  if (digits.length === 11 && digits.startsWith('614')) return `0${digits.slice(2)}`; // +61 4XX XXX XXX
+  if (digits.length === 9 && digits.startsWith('4')) return `0${digits}`; // 4XX XXX XXX
   return digits.length === 12 && digits.startsWith('91') ? digits.slice(2) : digits;
 };
 
@@ -15,7 +17,7 @@ export const email = z
 export const phone = z
   .string({ message: 'Mobile number is required.' })
   .transform(normalizePhone)
-  .refine((v) => /^[6-9]\d{9}$/.test(v), 'Enter a valid 10-digit Indian mobile number.');
+  .refine((v) => /^(04\d{8}|[6-9]\d{9})$/.test(v), 'Enter a valid Australian mobile number, e.g. 0412 345 678.');
 
 export const password = z
   .string({ message: 'Password is required.' })

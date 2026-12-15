@@ -52,7 +52,7 @@ ordersRouter.post('/', async (req, res) => {
   const existingUser = await prisma.user.findUnique({ where: { email: customerEmail } });
 
   // Generate or use client-provided unique order number so frontend & backend IDs match 100%
-  const orderNumber = data.orderNumber?.trim() || `CF-${Math.floor(100000 + Math.random() * 900000)}`;
+  const orderNumber = data.orderNumber?.trim() || `VK-${Math.floor(100000 + Math.random() * 900000)}`;
 
   // Run atomic transaction with stock verification and inventory deduction
   const createdOrder = await prisma.$transaction(async (tx) => {
@@ -71,6 +71,14 @@ ordersRouter.post('/', async (req, res) => {
 
       if (!product) {
         throw new ApiError(400, 'product_not_found', `Product "${item.name}" is no longer available.`);
+      }
+
+      if (product.listingType === 'RENT') {
+        throw new ApiError(
+          400,
+          'rent_only',
+          `"${product.title}" is available for rental only. Please book it from the costume page.`
+        );
       }
 
       if (product.totalStock < item.quantity) {
@@ -349,7 +357,12 @@ ordersRouter.get('/', async (req, res) => {
     return;
   }
 
-  const email = (req.query.email as string)?.toLowerCase() || req.user?.email;
+  // Guests cannot list orders by email (prevents looking up other people's orders/addresses)
+  if (!req.user) {
+    res.json([]);
+    return;
+  }
+  const email = req.user.role === 'CUSTOMER' ? req.user.email : (req.query.email as string)?.toLowerCase() || req.user.email;
   if (!email) {
     res.json([]);
     return;
@@ -379,8 +392,8 @@ ordersRouter.get('/:id/', async (req, res) => {
   });
 
   if (!order) {
-    // If not found by exact ID, search by customer email from session or query
-    const email = req.user?.email || (req.query.email as string)?.toLowerCase()?.trim();
+    // If not found by exact ID, fall back to the signed-in customer's latest order (never a guest-supplied email)
+    const email = req.user?.email;
     if (email) {
       order = await prisma.order.findFirst({
         where: { customerEmail: { equals: email, mode: 'insensitive' } },

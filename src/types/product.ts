@@ -19,6 +19,11 @@ export interface ProductCategoryRef {
 
 export interface VendorProduct {
   id: string;
+  listing_type?: 'BUY' | 'RENT' | 'BOTH';
+  rental_price_3day?: number | null;
+  rental_price_5day?: number | null;
+  rental_price_7day?: number | null;
+  security_deposit?: number | null;
   title: string;
   sku: string;
   main_image_url: string;
@@ -131,6 +136,11 @@ export interface ProductWholesaleConfig {
 
 export interface VendorProductPayload {
   category_id: string | null;
+  listing_type?: 'BUY' | 'RENT' | 'BOTH';
+  rental_price_3day?: number | null;
+  rental_price_5day?: number | null;
+  rental_price_7day?: number | null;
+  security_deposit?: number | null;
   requested_category_name?: string | null;
   subcategory_id?: string | null;
   subcategory?: string;

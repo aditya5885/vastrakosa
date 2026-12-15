@@ -1852,7 +1852,7 @@ export const adminHandlers = [
   http.post('*/api/orders/', async ({ request }) => {
     await delay(300);
     const body = (await request.json()) as { orderNumber?: string; totalAmount?: number };
-    const orderNumber = body.orderNumber || `CF-${Math.floor(100000 + Math.random() * 900000)}`;
+    const orderNumber = body.orderNumber || `VK-${Math.floor(100000 + Math.random() * 900000)}`;
     const days = getPlatformSettings().shipping?.estimated_delivery_days ?? 4;
     return HttpResponse.json(
       {

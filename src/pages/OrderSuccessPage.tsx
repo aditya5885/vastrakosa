@@ -17,7 +17,7 @@ export const OrderSuccessPage: React.FC = () => {
   const { orderId } = useParams<{ orderId: string }>();
   const { orders } = useStore();
 
-  const localOrder = orders.find((o) => o.id === orderId || `CF-${o.id}` === orderId) || orders[0];
+  const localOrder = orders.find((o) => o.id === orderId || `VK-${o.id}` === orderId) || orders[0];
   const [liveOrder, setLiveOrder] = useState<any>(null);
   const [isInvoiceOpen, setIsInvoiceOpen] = useState(false);
 

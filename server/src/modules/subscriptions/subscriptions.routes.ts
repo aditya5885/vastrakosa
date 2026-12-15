@@ -514,7 +514,7 @@ adminSubscriptionRouter.post('/vendors/:vendorId/simulate-sale/', requireAuth('A
   });
   if (!vendor) throw new ApiError(404, 'vendor_not_found', 'Vendor not found.');
 
-  const orderNum = `CF-SIM-${Math.floor(100000 + Math.random() * 900000)}`;
+  const orderNum = `VK-SIM-${Math.floor(100000 + Math.random() * 900000)}`;
   const [customer, anyProduct] = await Promise.all([
     prisma.user.findFirst({ where: { role: UserRole.CUSTOMER } }),
     prisma.product.findFirst(),
@@ -589,7 +589,7 @@ adminSubscriptionRouter.post('/vendors/:vendorId/simulate-quota-reached/', requi
   if (!anyProduct) throw new ApiError(400, 'no_product', 'No catalog product found to attach to test order.');
 
   for (let i = 0; i < needed; i++) {
-    const orderNum = `CF-SIM-${Math.floor(100000 + Math.random() * 900000)}`;
+    const orderNum = `VK-SIM-${Math.floor(100000 + Math.random() * 900000)}`;
     await prisma.order.create({
       data: {
         orderNumber: orderNum,
@@ -640,7 +640,7 @@ adminSubscriptionRouter.post('/vendors/:vendorId/reset-sales/', requireAuth('ADM
 
   // Find simulated orders
   const simOrders = await prisma.order.findMany({
-    where: { orderNumber: { startsWith: 'CF-SIM-' }, items: { some: { sellerId: vendor.id } } },
+    where: { orderNumber: { startsWith: 'VK-SIM-' }, items: { some: { sellerId: vendor.id } } },
     select: { id: true },
   });
   const simIds = simOrders.map((o) => o.id);

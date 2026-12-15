@@ -430,7 +430,7 @@ publicServicesRouter.post('/bookings/', async (req, res) => {
     if (!customerPhone && !data.userContact.includes('@')) {
         customerPhone = data.userContact.trim();
     }
-    const bookingRef = `CF-SRV-${Math.floor(100000 + Math.random() * 900000)}`;
+    const bookingRef = `VK-SRV-${Math.floor(100000 + Math.random() * 900000)}`;
     // Safely resolve foreign key serviceId (may be a slug, cuid, or title from catalogue)
     let validServiceId = null;
     let serviceOwnerVendor = null;

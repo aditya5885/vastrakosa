@@ -229,7 +229,7 @@ export function saveAdminOrders(orders: AdminOrder[]): void {
  */
 export function syncBuyerOrderToAdmin(buyerOrder: BuyerOrder): AdminOrder {
   const currentAdminOrders = getAdminOrders();
-  const orderNumber = buyerOrder.id.startsWith('CF-') ? buyerOrder.id : `CF-${buyerOrder.id}`;
+  const orderNumber = buyerOrder.id.startsWith('VK-') ? buyerOrder.id : `VK-${buyerOrder.id}`;
   const existing = currentAdminOrders.find((o) => o.order_number === orderNumber);
   if (existing) return existing;
 
@@ -277,7 +277,7 @@ export function syncBuyerOrderToAdmin(buyerOrder: BuyerOrder): AdminOrder {
 
 /** Buyer cancelled from their profile — reflect it in the admin queue. */
 export function syncBuyerCancelToAdmin(buyerOrderId: string): void {
-  const orderNumber = buyerOrderId.startsWith('CF-') ? buyerOrderId : `CF-${buyerOrderId}`;
+  const orderNumber = buyerOrderId.startsWith('VK-') ? buyerOrderId : `VK-${buyerOrderId}`;
   const orders = getAdminOrders();
   let changed = false;
   const updated = orders.map((o) => {
@@ -295,7 +295,7 @@ export function syncBuyerCancelToAdmin(buyerOrderId: string): void {
 
 /** Buyer requested a return on a delivered order. */
 export function syncBuyerReturnToAdmin(buyerOrderId: string, reason: string): void {
-  const orderNumber = buyerOrderId.startsWith('CF-') ? buyerOrderId : `CF-${buyerOrderId}`;
+  const orderNumber = buyerOrderId.startsWith('VK-') ? buyerOrderId : `VK-${buyerOrderId}`;
   const orders = getAdminOrders();
   let changed = false;
   const updated = orders.map((o) => {
@@ -338,7 +338,7 @@ export function syncAdminStatusToBuyerOrder(
     const targetBuyerStatus = statusMap[newStatus] || 'Processing';
 
     const updated = buyerOrders.map((ord) => {
-      const buyerNumber = ord.id.startsWith('CF-') ? ord.id : `CF-${ord.id}`;
+      const buyerNumber = ord.id.startsWith('VK-') ? ord.id : `VK-${ord.id}`;
       const isMatch =
         ord.id === orderId ||
         buyerNumber === orderId ||
